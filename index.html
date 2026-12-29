@@ -1004,6 +1004,13 @@ html.light .thm{background:#fff8}
 nav .btn,nav ul a,.dd-btn,nav .logo{white-space:nowrap}
 @media(max-width:760px){.thm{margin-left:4px;padding:2px}.thm button{min-height:32px;padding:0 8px}.thm button[aria-pressed=true]{display:none}.thm svg{width:17px;height:17px}}
 @media(max-width:430px){nav{gap:6px!important}nav .logo{font-size:14px!important;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis}nav .dd-btn{padding:0 10px!important}nav .dd-btn svg{display:none}nav .btn.p{padding:0 12px!important}}
+
+.qsw{position:absolute;top:10px;left:10px;z-index:6;display:none;gap:2px;padding:3px;border-radius:999px;background:#000b;backdrop-filter:blur(6px);font:600 11px/1 Manrope,sans-serif}
+.qsw.show{display:inline-flex}
+.qsw button{all:unset;cursor:pointer;padding:6px 9px;border-radius:999px;color:#f3efe5cc;letter-spacing:.02em}
+.qsw button[aria-pressed=true]{background:var(--acc,#c9a24a);color:#111}
+.qsw button:focus-visible{outline:2px solid #e8d39c}
+#lb .qsw{top:18px;left:18px}
 </style>
 </head>
 <body>
@@ -2946,6 +2953,50 @@ window.goTo = (el, center) => {
   const set = m => { root.classList.toggle('light', m === 'light'); bs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.thm === m))); try { localStorage.setItem('hd-theme', m); } catch (e) {} };
   bs.forEach(b => b.addEventListener('click', () => set(b.dataset.thm)));
   set(root.classList.contains('light') ? 'light' : 'dark');
+})();
+</script>
+<script>
+// Full HD option: videos that have a 1080p copy (media/hd-<id>.mp4) get a 720p / 1080p switch while they play with sound.
+// 720p stays the default so pages load fast; the visitor's choice is remembered.
+(() => {
+  const HD = new Set(["drone-mulgaon", "denver-deo", "volum3-hosting", "baazigar-bts", "ccrs-ad", "lb-apr21", "mns-dahihandi", "painflix", "sinalkar-promo", "reel-dec10", "promo-v2", "volum3-b2b", "dubai-expo", "leicester-promo", "hp-happy", "engagement-film", "niladri-guru"]);
+  let q = '720'; try { q = localStorage.getItem('hd-q') === '1080' ? '1080' : '720'; } catch (e) {}
+  const idOf = s => { const m = /media\/(?:hd-)?([a-z0-9-]+)\.mp4/.exec(s || ''); return m && HD.has(m[1]) ? m[1] : null; };
+  const set = v => {
+    const src = v.getAttribute('src') || '', id = idOf(src); if (!id) return;
+    const isHd = src.includes('/hd-'), need = q === '1080'; if (isHd === need) return;
+    const t = v.currentTime, play = !v.paused;
+    v.src = `media/${need ? 'hd-' : ''}${id}.mp4`;
+    v.addEventListener('loadedmetadata', () => { try { v.currentTime = t; } catch (e) {} if (play) v.play().catch(() => {}); }, {once: true});
+  };
+  const pillFor = v => {
+    const host = v.closest('#lb') || v.parentElement; if (!host) return null;
+    let p = host.querySelector(':scope > .qsw');
+    if (!p) {
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      p = document.createElement('div'); p.className = 'qsw'; p.setAttribute('role', 'group'); p.setAttribute('aria-label', 'Video quality');
+      p.innerHTML = '<button type="button" data-q="720">720p</button><button type="button" data-q="1080">1080p</button>';
+      host.appendChild(p);
+    }
+    p.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.q === q));
+    p._v = v; return p;
+  };
+  const audible = v => !v.muted || v.controls;
+  const onPlay = e => {
+    const v = e.target; if (!v || v.tagName !== 'VIDEO' || !idOf(v.getAttribute('src'))) return;
+    if (!audible(v)) return;
+    const p = pillFor(v); if (p) p.classList.add('show');
+    set(v);
+  };
+  document.addEventListener('play', onPlay, true);
+  document.addEventListener('volumechange', onPlay, true);
+  document.addEventListener('emptied', e => { const v = e.target; if (v.tagName !== 'VIDEO') return; const h = v.closest('#lb') || v.parentElement, p = h && h.querySelector(':scope > .qsw'); if (p && p._v === v && !idOf(v.getAttribute('src'))) p.classList.remove('show'); }, true);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.qsw button'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    q = b.dataset.q; try { localStorage.setItem('hd-q', q); } catch (err) {}
+    document.querySelectorAll('.qsw').forEach(p => { p.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.q === q)); if (p._v) set(p._v); });
+  }, true);
 })();
 </script>
 </body>
