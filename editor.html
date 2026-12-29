@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Online Video Editor | Harshal Deshmukh, Video Editor in Mumbai</title>
+<meta name="description" content="Try a free online video editor in your browser: upload clips, drag them onto a timeline, trim, split and add titles. Or hire Harshal Deshmukh, a professional video editor in Mumbai, to edit it for you.">
+<link rel="canonical" href="editor.html">
+<style>
+:root{color-scheme:dark;--bg:#111111;--panel:#181716;--panel2:#1f1d1b;--line:#2e2b28;--ink:#f3efe5;--mute:#b9b4a7;--acc:#c9a24a;--acc2:#e8d39c;--yel:#f6cf57;
+--gold:linear-gradient(115deg,#9a772a 0%,#d8b65c 28%,#c9a24a 48%,#efd99b 64%,#a8832f 100%)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;min-height:100vh}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover) and (pointer:fine){a:hover,button:not(.gold):hover{color:var(--yel)}}
+header{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);background:#0e0e0e}
+.logo{font-weight:800;text-decoration:none;font-size:17px;white-space:nowrap}.logo span{color:var(--acc)}
+header h1{margin:0;font-size:14px;font-weight:600;color:var(--mute);letter-spacing:.04em;flex:1}
+.gold{background:var(--gold);color:#111;border:0;border-radius:999px;padding:9px 18px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.ghost{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none}
+.ghost:hover{border-color:var(--acc)}
+main{flex:1;display:grid;grid-template-columns:260px 1fr;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+/* media bin */
+.bin{grid-row:1;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.bin h2,.tl-head h2{margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.bin-top{padding:14px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+.drop{position:relative;display:grid;place-items:center;gap:4px;padding:16px 10px;border:1.5px dashed var(--acc);border-radius:12px;text-align:center;font-size:13px;color:var(--ink)}
+.drop small{color:var(--mute);font-size:11px}.drop.over{background:rgba(201,162,74,.12)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.clips{flex:1;overflow:auto;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.mc{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0c0c0c;cursor:grab;user-select:none}
+.mc:hover{border-color:var(--acc)}
+.mc img,.mc video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;pointer-events:none}
+.mc span{display:block;padding:5px 7px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc b{position:absolute;right:5px;top:5px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.7);font-size:10px;font-weight:600}
+.mc i{position:absolute;left:5px;top:5px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#111;font-style:normal;font-weight:800;font-size:14px;opacity:0;transition:opacity .2s}
+.mc:hover i{opacity:1}
+.tip{margin:0;padding:10px 14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+/* preview */
+.stage{grid-row:1;display:flex;flex-direction:column;min-height:0;padding:16px;gap:12px}
+.screen{position:relative;flex:1;min-height:200px;border-radius:14px;background:#000;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.screen video{max-width:100%;max-height:100%;display:block}
+.screen .empty[hidden],.overlay[hidden]{display:none}
+.screen .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px}
+.screen .empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
+.overlay{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);max-width:86%;padding:8px 18px;border-radius:8px;background:rgba(0,0,0,.55);font-weight:800;font-size:clamp(16px,2.6vw,30px);text-align:center;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6);pointer-events:none}
+.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctrl .tc{font-variant-numeric:tabular-nums;color:var(--acc2);font-weight:600;min-width:120px}
+.icon{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel2)}
+.icon:hover{border-color:var(--acc)}
+.icon.play{width:46px;height:46px;background:var(--gold);color:#111;border:0}.icon.play svg{width:20px;height:20px}
+.sp{flex:1}
+/* timeline */
+.tl{grid-column:1/-1;border-top:1px solid var(--line);background:var(--panel);user-select:none}
+.tl-head{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tl-head label{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:12px;margin-left:auto}
+.tl-head input[type=range]{accent-color:var(--acc);width:120px}
+.tl-body{display:grid;grid-template-columns:70px 1fr}
+.heads div{height:58px;display:flex;align-items:center;justify-content:center;gap:6px;border-bottom:1px solid var(--line);color:var(--mute);font-size:12px;font-weight:700}
+.heads div:first-child{height:26px}
+.scroll{position:relative;overflow-x:auto;overflow-y:hidden}
+.lane{position:relative;min-width:100%}
+.ruler{height:26px;border-bottom:1px solid var(--line);position:relative;cursor:pointer;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--px) - 1px),#3a3632 calc(var(--px) - 1px) var(--px))}
+.ruler span{position:absolute;top:4px;font-size:10px;color:var(--mute);transform:translateX(4px)}
+.track{height:58px;border-bottom:1px solid var(--line);position:relative;background:rgba(255,255,255,.015)}
+.track.over{background:rgba(201,162,74,.08)}
+.track .hint{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#6d675f;font-size:12px;pointer-events:none}
+.clip{position:absolute;top:6px;bottom:6px;border-radius:8px;overflow:hidden;cursor:grab;border:1.5px solid rgba(201,162,74,.5);background:#2a241a center/auto 100% repeat-x;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.clip.t{background:linear-gradient(180deg,#5b4720,#3b2f17);border-color:rgba(246,207,87,.5)}
+.clip.sel{border-color:var(--yel);box-shadow:0 0 0 2px rgba(246,207,87,.35)}
+.clip label{position:absolute;left:8px;right:8px;top:4px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000;pointer-events:none}
+.clip .h{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize;background:rgba(246,207,87,.85)}
+.clip .h.l{left:0;border-radius:6px 0 0 6px}.clip .h.r{right:0;border-radius:0 6px 6px 0}
+.ph{position:absolute;top:0;bottom:0;width:2px;background:var(--yel);pointer-events:none;z-index:5}
+.ph::before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top-color:var(--yel)}
+/* promo popup */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);padding:20px}
+.modal[hidden]{display:none}
+.card{position:relative;width:min(480px,100%);padding:32px 28px 26px;border-radius:22px;border:1px solid rgba(201,162,74,.5);background:radial-gradient(circle at 50% 0%,rgba(201,162,74,.18),transparent 60%),#151413;box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center;animation:pop .45s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{transform:scale(.85) translateY(20px);opacity:0}}
+.card .x{position:absolute;right:14px;top:12px;background:none;border:0;color:var(--mute);font-size:20px}
+.card .ic{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#111}.card .ic svg{width:30px;height:30px}
+.card h3{margin:0 0 10px;font-size:26px;line-height:1.2}
+.card h3 em{font-style:normal;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card p{margin:0 0 20px;color:var(--mute)}
+.card .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.card .keep{margin-top:14px;background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:#222;border:1px solid var(--line);font-size:13px;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:820px){main{grid-template-columns:1fr;grid-template-rows:auto auto auto}.bin{grid-row:2;border-right:0;border-top:1px solid var(--line)}.clips{grid-template-columns:repeat(3,1fr);max-height:240px}.stage{grid-row:1}.screen{min-height:220px;flex:none;height:42vh}header h1{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">Harshal Deshmukh<span>.</span></a>
+  <h1>Free online video editor</h1>
+  <a class="ghost" href="index.html#work"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l4.5 2.5-4.5 2.5z" fill="currentColor"/></svg>See my work</a>
+  <button class="gold" type="button" id="hire"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Hire a pro editor</button>
+</header>
+
+<main>
+  <aside class="bin" aria-label="Media">
+    <div class="bin-top">
+      <h2>Media</h2>
+      <label class="drop" id="drop"><input type="file" id="files" accept="video/*" multiple><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload or drop videos<small>Your videos stay on your device.</small></label>
+    </div>
+    <div class="clips" id="clips"></div>
+    <p class="tip">Drag a clip onto the timeline, or tap + to add it at the end.</p>
+  </aside>
+
+  <section class="stage" aria-label="Preview">
+    <div class="screen" id="screen">
+      <video id="v" playsinline></video>
+      <div class="overlay" id="ov" hidden></div>
+      <div class="empty" id="empty"><div><b>Drop a clip on the timeline to start</b>Try the sample clips, or upload your own.</div></div>
+    </div>
+    <div class="ctrl">
+      <button class="icon" type="button" id="back" aria-label="Go to start"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button>
+      <button class="icon play" type="button" id="play" aria-label="Play"><svg viewBox="0 0 24 24" id="pi"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
+      <span class="tc" id="tc">00:00.0 / 00:00.0</span>
+      <span class="sp"></span>
+      <button class="ghost" type="button" id="split"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Split</button>
+      <button class="ghost" type="button" id="title"><svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg>Add title</button>
+      <button class="ghost" type="button" id="del"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Delete</button>
+      <button class="gold" type="button" id="export"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export</button>
+    </div>
+  </section>
+
+  <section class="tl" aria-label="Timeline">
+    <div class="tl-head"><h2>Timeline</h2><span style="color:var(--mute);font-size:12px">Drag clips to move them, drag the gold edges to trim, press S to split and Delete to remove.</span><label>Zoom <input type="range" id="zoom" min="20" max="200" value="60"></label></div>
+    <div class="tl-body">
+      <div class="heads"><div></div><div><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/></svg>V1</div><div><svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg>T1</div></div>
+      <div class="scroll" id="scroll">
+        <div class="lane" id="lane">
+          <div class="ruler" id="ruler"></div>
+          <div class="track" id="tv" data-k="v"><span class="hint">Drop video clips here</span></div>
+          <div class="track" id="tt" data-k="t"><span class="hint">Titles show up here</span></div>
+          <div class="ph" id="ph"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="promo" hidden role="dialog" aria-modal="true" aria-labelledby="pm-h">
+  <div class="card">
+    <button class="x" type="button" data-close aria-label="Close">✕</button>
+    <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></div>
+    <h3 id="pm-h">Why spend hours editing? <em>Let me do it for you.</em></h3>
+    <p id="pm-p">I'm Harshal, a video editor with 8+ years of experience. Send me your clips and get a polished reel, ad or promo with hooks, captions, colour grading and sound, ready to post.</p>
+    <div class="row">
+      <a class="gold" href="https://wa.me/910000000000?text=Hi%20Harshal%2C%20I%20need%20a%20video%20edited" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>WhatsApp me</a>
+      <a class="ghost" href="mailto:harshalsd26892@gmail.com?subject=Video%20editing%20enquiry"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>Email me</a>
+      <a class="ghost" href="index.html#work">See my work</a>
+    </div>
+    <button class="keep" type="button" data-close>No thanks, I'll keep editing</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const media = [];   // {id, name, src, poster, dur}
+  let clips = [];     // {id, k:'v'|'t', m (media id), text, start, in, len}
+  let pxs = 60, t = 0, playing = false, sel = null, nid = 1;
+  const v = $('v');
+
+  // ---- sample clips from Harshal's own work, then the visitor's uploads
+  [['spoiled-ideas','SpoiledIdeas reel'],['9-skin','9 Skin reel'],['drone-mulgaon','Drone shot'],['dubai-expo','Expo promo']].forEach(([id, name]) => addMedia({name, src: `media/${id}.mp4`, poster: `media/${id}.jpg`}));
+  function addMedia(m) {
+    m.id = 'm' + nid++; m.dur = 0; media.push(m);
+    const probe = document.createElement('video'); probe.preload = 'metadata'; probe.muted = true; probe.src = m.src;
+    probe.addEventListener('loadedmetadata', () => { m.dur = probe.duration || 5; renderBin();
+      if (!m.poster) { probe.currentTime = Math.min(1, m.dur / 3); probe.addEventListener('seeked', () => { try { const c = document.createElement('canvas'); c.width = 320; c.height = 180 * (probe.videoHeight > probe.videoWidth ? 1.8 : 1); const k = Math.max(c.width / probe.videoWidth, c.height / probe.videoHeight); const x = c.getContext('2d'); x.drawImage(probe, (c.width - probe.videoWidth * k) / 2, (c.height - probe.videoHeight * k) / 2, probe.videoWidth * k, probe.videoHeight * k); m.poster = c.toDataURL('image/jpeg', .7); renderBin(); renderTl(); } catch {} }, {once: true}); }
+    }, {once: true});
+    renderBin();
+  }
+  const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return String(m).padStart(2, '0') + ':' + (s % 60).toFixed(1).padStart(4, '0'); };
+  function renderBin() {
+    $('clips').innerHTML = media.map(m => `<div class="mc" draggable="true" data-m="${m.id}">${m.poster ? `<img src="${esc(m.poster)}" alt="">` : '<video muted></video>'}<b>${m.dur ? Math.floor(m.dur / 60) + ':' + String(Math.round(m.dur % 60)).padStart(2, '0') : '…'}</b><i role="button" aria-label="Add to timeline">+</i><span>${esc(m.name)}</span></div>`).join('');
+  }
+  const upload = files => { [...files].filter(f => f.type.startsWith('video/')).forEach(f => addMedia({name: f.name.replace(/\.[^.]+$/, ''), src: URL.createObjectURL(f)})); };
+  $('files').addEventListener('change', e => { upload(e.target.files); e.target.value = ''; });
+  const drop = $('drop');
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); upload(e.dataTransfer.files); });
+
+  // ---- timeline
+  const vEnd = () => clips.filter(c => c.k === 'v').reduce((a, c) => Math.max(a, c.start + c.len), 0);
+  const total = () => Math.max(vEnd(), clips.reduce((a, c) => Math.max(a, c.start + c.len), 0));
+  function addClip(mid, start) {
+    const m = media.find(x => x.id === mid); if (!m) return;
+    const c = {id: 'c' + nid++, k: 'v', m: mid, in: 0, len: Math.min(m.dur || 5, 30), start: start ?? vEnd()};
+    clips.push(c); sel = c.id; fixOverlap(c); startTimer(); renderTl(); seek(c.start);
+  }
+  // keep video clips from overlapping: push later clips along
+  function fixOverlap(c) {
+    const vs = clips.filter(x => x.k === c.k && x !== c).sort((a, b) => a.start - b.start);
+    let end = c.start + c.len;
+    vs.forEach(x => { if (x.start < end && x.start + x.len > c.start) { x.start = end; end = x.start + x.len; } else if (x.start >= c.start && x.start < end) { x.start = end; end = x.start + x.len; } });
+    clips.forEach(x => { x.start = Math.max(0, x.start); });
+  }
+  function renderTl() {
+    const T = Math.max(30, total() + 10), W = T * pxs;
+    $('lane').style.width = W + 'px';
+    const ruler = $('ruler'); ruler.style.setProperty('--px', pxs + 'px');
+    const step = pxs < 40 ? 5 : pxs < 90 ? 2 : 1;
+    let h = ''; for (let s = 0; s <= T; s += step) h += `<span style="left:${s * pxs}px">${s}s</span>`; ruler.innerHTML = h;
+    ['v', 't'].forEach(k => {
+      const tr = $(k === 'v' ? 'tv' : 'tt'), cs = clips.filter(c => c.k === k);
+      tr.innerHTML = (cs.length ? '' : `<span class="hint">${k === 'v' ? 'Drop video clips here' : 'Titles show up here'}</span>`) + cs.map(c => {
+        const m = media.find(x => x.id === c.m);
+        const bg = k === 'v' && m && m.poster ? ` style="left:${c.start * pxs}px;width:${Math.max(18, c.len * pxs)}px;background-image:url('${esc(m.poster)}')"` : ` style="left:${c.start * pxs}px;width:${Math.max(18, c.len * pxs)}px"`;
+        return `<div class="clip ${k}${c.id === sel ? ' sel' : ''}" data-c="${c.id}"${bg}><span class="h l"></span><label>${esc(k === 'v' ? (m ? m.name : '') : c.text)}</label><span class="h r"></span></div>`;
+      }).join('');
+    });
+    $('empty').hidden = clips.some(c => c.k === 'v');
+    drawPh();
+  }
+  const drawPh = () => { $('ph').style.left = (t * pxs) + 'px'; $('tc').textContent = fmt(t) + ' / ' + fmt(total()); };
+
+  // drag from bin
+  $('clips').addEventListener('dragstart', e => { const d = e.target.closest('[data-m]'); if (d) e.dataTransfer.setData('text/m', d.dataset.m); });
+  $('clips').addEventListener('click', e => { if (e.target.closest('i')) addClip(e.target.closest('[data-m]').dataset.m); });
+  const tv = $('tv');
+  tv.addEventListener('dragover', e => { e.preventDefault(); tv.classList.add('over'); });
+  tv.addEventListener('dragleave', () => tv.classList.remove('over'));
+  tv.addEventListener('drop', e => { e.preventDefault(); tv.classList.remove('over'); const mid = e.dataTransfer.getData('text/m'); if (!mid) return;
+    const x = e.clientX - tv.getBoundingClientRect().left; let s = Math.max(0, x / pxs);
+    const end = vEnd(); if (Math.abs(s - end) < 1.5 || s > end) s = end;   // snap to the end of the cut
+    addClip(mid, s); });
+  // touch / tap fallback: tapping a bin clip on phones adds it
+  $('clips').addEventListener('touchend', e => { const d = e.target.closest('[data-m]'); if (d && !e.target.closest('i')) { e.preventDefault(); addClip(d.dataset.m); } });
+
+  // move and trim clips on the timeline
+  let drag = null;
+  $('lane').addEventListener('pointerdown', e => {
+    const el = e.target.closest('.clip');
+    if (!el) { if (e.target.closest('.ruler, .track')) { const x = e.clientX - $('lane').getBoundingClientRect().left; seek(x / pxs); sel = null; renderTl(); } return; }
+    const c = clips.find(x => x.id === el.dataset.c); sel = c.id;
+    const mode = e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : 'm';
+    drag = {c, mode, x0: e.clientX, s0: c.start, i0: c.in, l0: c.len, el};
+    el.setPointerCapture(e.pointerId); renderTl(); drag.el = document.querySelector(`[data-c="${c.id}"]`);
+    startTimer();
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return; const d = (e.clientX - drag.x0) / pxs, c = drag.c, m = media.find(x => x.id === c.m);
+    const maxLen = c.k === 'v' && m ? m.dur : 600;
+    if (drag.mode === 'm') c.start = Math.max(0, drag.s0 + d);
+    if (drag.mode === 'r') c.len = Math.max(.3, Math.min(drag.l0 + d, maxLen - c.in));
+    if (drag.mode === 'l') { const nd = Math.max(-(c.k === 'v' ? drag.i0 : drag.s0), Math.min(d, drag.l0 - .3)); c.in = c.k === 'v' ? drag.i0 + nd : 0; c.start = Math.max(0, drag.s0 + nd); c.len = drag.l0 - nd; }
+    const el = document.querySelector(`[data-c="${c.id}"]`); if (el) { el.style.left = c.start * pxs + 'px'; el.style.width = Math.max(18, c.len * pxs) + 'px'; }
+  });
+  addEventListener('pointerup', () => { if (!drag) return; const c = drag.c; drag = null; if (c.k === 'v') fixOverlap(c); renderTl(); seek(t); });
+
+  // ---- tools
+  function split() {
+    const c = clips.find(x => x.id === sel && t > x.start + .1 && t < x.start + x.len - .1) || clips.find(x => x.k === 'v' && t > x.start + .1 && t < x.start + x.len - .1);
+    if (!c) return toast('Move the playhead over a clip to split it');
+    const cut = t - c.start, b = {...c, id: 'c' + nid++, start: t, in: c.in + (c.k === 'v' ? cut : 0), len: c.len - cut};
+    c.len = cut; clips.push(b); sel = b.id; renderTl(); startTimer();
+  }
+  function del() { if (!sel) return toast('Select a clip first'); clips = clips.filter(c => c.id !== sel); sel = null; renderTl(); seek(Math.min(t, total())); }
+  function addTitle() {
+    const text = (prompt('Title text', 'Your title here') || '').trim().slice(0, 80); if (!text) return;
+    const c = {id: 'c' + nid++, k: 't', text, start: t, in: 0, len: 3}; clips.push(c); sel = c.id; renderTl(); startTimer(); seek(t);
+  }
+  $('split').addEventListener('click', split); $('del').addEventListener('click', del); $('title').addEventListener('click', addTitle);
+  $('zoom').addEventListener('input', e => { pxs = +e.target.value; renderTl(); });
+  addEventListener('keydown', e => {
+    if (e.target.closest('input, textarea')) return;
+    if (e.key === ' ') { e.preventDefault(); toggle(); }
+    if (e.key === 's' || e.key === 'S') split();
+    if (e.key === 'Delete' || e.key === 'Backspace') del();
+  });
+
+  // ---- playback: the preview follows the timeline clock
+  let curClip = null, last = 0;
+  const at = s => clips.find(c => c.k === 'v' && s >= c.start && s < c.start + c.len);
+  function show(s, live) {
+    const c = at(s);
+    if (!c) { if (curClip) { v.pause(); v.removeAttribute('src'); v.load(); curClip = null; } }
+    else {
+      const m = media.find(x => x.id === c.m), want = c.in + (s - c.start);
+      if (!curClip || curClip.m !== c.m || v.getAttribute('src') !== m.src) { v.src = m.src; v.currentTime = want; curClip = c; if (live) v.play().catch(() => {}); }
+      else if (curClip !== c || !live || Math.abs(v.currentTime - want) > .35) { v.currentTime = want; curClip = c; }
+      if (live && v.paused) v.play().catch(() => {});
+      if (!live && !v.paused) v.pause();
+    }
+    const tt = clips.find(x => x.k === 't' && s >= x.start && s < x.start + x.len);
+    $('ov').hidden = !tt; if (tt) $('ov').textContent = tt.text;
+  }
+  function seek(s) { t = Math.max(0, Math.min(s, total())); show(t, false); drawPh(); }
+  function frame(now) {
+    if (!playing) return;
+    t += (now - last) / 1000; last = now;
+    if (t >= total()) { t = total(); stop(); drawPh(); return; }
+    show(t, true); drawPh();
+    const sc = $('scroll'), x = t * pxs; if (x > sc.scrollLeft + sc.clientWidth - 60) sc.scrollLeft = x - 60;
+    requestAnimationFrame(frame);
+  }
+  function toggle() { playing ? stop() : start(); }
+  function start() { if (!clips.some(c => c.k === 'v')) return toast('Add a clip to the timeline first'); if (t >= total() - .05) t = 0; playing = true; last = performance.now(); $('pi').innerHTML = '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/>'; $('play').setAttribute('aria-label', 'Pause'); requestAnimationFrame(frame); }
+  function stop() { playing = false; v.pause(); $('pi').innerHTML = '<path d="M7 4l13 8-13 8z" fill="currentColor"/>'; $('play').setAttribute('aria-label', 'Play'); }
+  $('play').addEventListener('click', toggle);
+  $('back').addEventListener('click', () => { stop(); seek(0); $('scroll').scrollLeft = 0; });
+
+  // ---- promotion: after 16 seconds of editing, offer to do it for them
+  let spent = 0, timer = null, shown = 0;
+  function startTimer() { if (timer) return; timer = setInterval(() => { if (document.hidden || !$('promo').hidden) return; spent++; if ((shown === 0 && spent >= 16) || (shown === 1 && spent >= 150)) openPromo(); }, 1000); }
+  function openPromo(title, text) {
+    shown++; stop();
+    $('pm-h').innerHTML = title || 'Why spend hours editing? <em>Let me do it for you.</em>';
+    $('pm-p').textContent = text || "I'm Harshal, a video editor with 8+ years of experience. Send me your clips and get a polished reel, ad or promo with hooks, captions, colour grading and sound, ready to post.";
+    $('promo').hidden = false;
+  }
+  $('promo').addEventListener('click', e => { if (e.target === $('promo') || e.target.closest('[data-close]')) $('promo').hidden = true; });
+  addEventListener('keydown', e => { if (e.key === 'Escape') $('promo').hidden = true; });
+  $('hire').addEventListener('click', () => openPromo('Get it <em>edited by a pro.</em>'));
+  $('export').addEventListener('click', () => openPromo('Ready to export? <em>Let\'s make it shine.</em>', 'This editor is for trying ideas. For a finished HD video with colour grading, sound design, captions and motion graphics, send me your clips and I will deliver it ready to post.'));
+
+  let tt0; function toast(s) { const el = $('toast'); el.textContent = s; el.classList.add('on'); clearTimeout(tt0); tt0 = setTimeout(() => el.classList.remove('on'), 2200); }
+  renderTl();
+})();
+</script>
+</body>
+</html>
